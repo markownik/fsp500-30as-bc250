@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BC-250 PS_ON adapter rev B: boardview</title>
+<style>
+:root { --bg:#f3f4f6; --fg:#1b2026; --mut:#5b6672; --card:#fff; --line:#d7dce2; --acc:#0b62c4; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#13171c; --fg:#e7ebef; --mut:#9aa6b2; --card:#1c2229; --line:#303a45; --acc:#6cb6ff; }
+}
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
+main { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr); gap:24px; padding:18px 22px; max-width:1500px; margin:auto; }
+h1 { font-size:19px; margin:0 0 10px; }
+h2 { font-size:15px; margin:18px 0 6px; }
+h2:first-child { margin-top:0; }
+.hint { color:var(--mut); font-size:13px; margin:0 0 8px; }
+.tabs { display:flex; gap:6px; margin-bottom:8px; }
+.tabs button { font:inherit; font-size:13px; padding:5px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); cursor:pointer; }
+.tabs button[aria-pressed=true] { background:var(--acc); border-color:var(--acc); color:#fff; }
+#pcb { width:100%; height:auto; display:block; }
+#status { min-height:3em; margin:8px 0 0; font-size:13px; color:var(--mut); }
+ol, ul { list-style:none; margin:0; padding:0; counter-reset:n; }
+li { display:grid; grid-template-columns:20px 22px 14px 1fr; gap:8px; align-items:start; padding:7px 8px; border:1px solid transparent; border-bottom-color:var(--line); border-radius:6px; cursor:pointer; }
+li::before { content:""; color:var(--mut); font-size:13px; text-align:right; }
+ol li::before { counter-increment:n; content:counter(n); }
+li input { margin:3px 0 0; }
+li i { width:14px; height:14px; border-radius:3px; margin-top:3px; border:1px solid rgba(0,0,0,.3); }
+li small { display:block; color:var(--mut); font-size:13px; }
+li code { font-size:12px; white-space:nowrap; }
+li.sel { background:var(--card); border-color:var(--acc); }
+li.done > div { opacity:.55; }
+@media (min-width:901px) { .view { position:sticky; top:14px; align-self:start; } }
+@media (max-width:900px) { main { grid-template-columns:1fr; padding:12px; } }
+
+#pcb text { font-family:system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor:middle; dominant-baseline:central; pointer-events:none; user-select:none; fill:#111; }
+.board { fill:#27323d; }
+.part { cursor:pointer; }
+.tile { stroke:rgba(0,0,0,.4); stroke-width:.06; }
+.tile.dash { stroke-dasharray:.35 .25; stroke:#111; stroke-width:.1; }
+.ghost { fill:transparent; stroke:none; }
+.art { fill:none; stroke:rgba(0,0,0,.42); stroke-width:.12; stroke-linecap:round; }
+.smd { fill:rgba(0,0,0,.17); }
+.tht { fill:#dfe3e7; stroke:#59636e; stroke-width:.06; }
+.hole { fill:#0e1317; pointer-events:none; }
+.kbar { fill:#111; }
+.ref { font-weight:700; }
+#pcb .silk { fill:#f1ead2; }
+#pcb .nc { opacity:.45; }
+#pcb.bot .ref, #pcb.bot .pin { fill:#b9c6d2; }
+.dim { opacity:.2; }
+.sel .tile { stroke:#fff; stroke-width:.26; stroke-dasharray:none; }
+.sel .tht { stroke:#fff; stroke-width:.22; }
+.done .tile:not(.ghost) { fill:#3a4652; }
+#pcb .done text { fill:#aebccb; }
+.done .kbar { fill:#aebccb; }
+.done .art { stroke:#7d8c9b; }
+.done .tht { fill:#7fc29b; }
+#pcb .net { fill:#e6007a; stroke:#fff; stroke-width:.14; }
+</style>
+</head>
+<body>
+<main>
+<section class="view">
+  <h1>BC-250 PS_ON adapter, rev B: what goes where</h1>
+  <div class="tabs">
+    <button data-side="top">Top (parts side)</button>
+    <button data-side="bot">Bottom (solder side, mirrored)</button>
+  </div>
+  <svg id="pcb" viewBox="-0.6 -0.6 37.2 31.2" role="img" aria-label="Board view"></svg>
+  <p id="status"></p>
+</section>
+<section class="list">
+  <h2>Soldering order</h2>
+  <p class="hint">Click a row or a part to highlight it. Tick a row when it is soldered. The five colours are the five 0805 values, the only parts that can be mixed up.</p>
+  <ol id="steps"></ol>
+  <h2>Not fitted, or optional</h2>
+  <ul id="extra"></ul>
+</section>
+</main>
+<script>
+const B = {"fps":[{"ref":"C1","tile":[116.275,100.205,2.05,3.49],"pads":[{"n":"1","net":"PSON_G","x":117.3,"y":102.9,"w":1.45,"h":1.0,"s":4,"d":0.0,"npth":false},{"n":"2","net":"GND","x":117.3,"y":101.0,"w":1.45,"h":1.0,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"C2","tile":[118.475,100.205,2.05,3.49],"pads":[{"n":"1","net":"PSON_G","x":119.5,"y":102.9,"w":1.45,"h":1.0,"s":4,"d":0.0,"npth":false},{"n":"2","net":"GND","x":119.5,"y":101.0,"w":1.45,"h":1.0,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"C3","tile":[110.375,100.255,2.05,3.49],"pads":[{"n":"1","net":"BTN_SIG","x":111.4,"y":102.95,"w":1.45,"h":1.0,"s":4,"d":0.0,"npth":false},{"n":"2","net":"GND","x":111.4,"y":101.05,"w":1.45,"h":1.0,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"D1","tile":[112.955,101.905,3.29,1.99],"pads":[{"n":"1","net":"PSON_G","x":115.65,"y":102.9,"w":0.6,"h":0.45,"s":4,"d":0.0,"npth":false},{"n":"2","net":"BTN_SIG","x":113.55,"y":102.9,"w":0.6,"h":0.45,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"D2","tile":[115.855,97.755,3.29,1.99],"pads":[{"n":"1","net":"PSON_G","x":118.55,"y":98.75,"w":0.6,"h":0.45,"s":4,"d":0.0,"npth":false},{"n":"2","net":"HOST_DIV","x":116.45,"y":98.75,"w":0.6,"h":0.45,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"D3","tile":[130.375,101.425,3.05,1.55],"pads":[{"n":"1","net":"PS_ON","x":131.1125,"y":102.2,"w":0.875,"h":0.95,"s":4,"d":0.0,"npth":false},{"n":"2","net":"LED_A","x":132.6875,"y":102.2,"w":0.875,"h":0.95,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"F1","tile":[123.105,101.405,3.99,5.99],"pads":[{"n":"1","net":"PSU_12V","x":125.1,"y":106.5375,"w":3.4,"h":1.125,"s":4,"d":0.0,"npth":false},{"n":"2","net":"FAN_12V","x":125.1,"y":102.2625,"w":3.4,"h":1.125,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"H1","tile":null,"pads":[{"n":"","net":"","x":102.85,"y":117.1,"w":3.2,"h":3.2,"s":0,"d":3.2,"npth":true}],"art":[]},{"ref":"H2","tile":null,"pads":[{"n":"","net":"","x":133.15,"y":117.1,"w":3.2,"h":3.2,"s":0,"d":3.2,"npth":true}],"art":[]},{"ref":"J1","tile":[106.355,107.805,23.29,12.09],"pads":[{"n":"1","net":"","x":109.6,"y":110.6,"w":2.7,"h":3.3,"s":4,"d":1.8,"npth":false,"label":"3V3"},{"n":"2","net":"","x":113.8,"y":110.6,"w":2.7,"h":3.3,"s":2,"d":1.8,"npth":false,"label":"GND"},{"n":"3","net":"+5VSB","x":118.0,"y":110.6,"w":2.7,"h":3.3,"s":2,"d":1.8,"npth":false,"label":"5VSB"},{"n":"4","net":"PSU_12V","x":122.2,"y":110.6,"w":2.7,"h":3.3,"s":2,"d":1.8,"npth":false,"label":"12V"},{"n":"5","net":"PSU_12V","x":126.4,"y":110.6,"w":2.7,"h":3.3,"s":2,"d":1.8,"npth":false,"label":"12V"},{"n":"6","net":"","x":109.6,"y":116.1,"w":2.7,"h":3.3,"s":2,"d":1.8,"npth":false,"label":"3V3"},{"n":"7","net":"GND","x":113.8,"y":116.1,"w":2.7,"h":3.3,"s":2,"d":1.8,"npth":false,"label":"GND"},{"n":"8","net":"PS_ON","x":118.0,"y":116.1,"w":2.7,"h":3.3,"s":2,"d":1.8,"npth":false,"label":"PSON"},{"n":"9","net":"GND","x":122.2,"y":116.1,"w":2.7,"h":3.3,"s":2,"d":1.8,"npth":false,"label":"GND"},{"n":"10","net":"","x":126.4,"y":116.1,"w":2.7,"h":3.3,"s":2,"d":1.8,"npth":false,"label":"GND"}],"art":[{"k":"Line","w":0.1,"a":[116.3,117.95],"b":[116.3,119.35]},{"k":"Line","w":0.1,"a":[116.3,119.35],"b":[119.7,119.35]},{"k":"Line","w":0.1,"a":[119.7,119.35],"b":[119.7,117.95]},{"k":"Rect","w":0.1,"a":[106.9,108.35],"b":[129.1,117.95]}]},{"ref":"J10","tile":null,"pads":[{"n":"1","net":"FAN_12V","x":134.0,"y":109.5,"w":1.7,"h":1.7,"s":0,"d":1.0,"npth":false}],"art":[]},{"ref":"J11","tile":null,"pads":[{"n":"1","net":"GND","x":134.0,"y":112.04,"w":1.7,"h":1.7,"s":0,"d":1.0,"npth":false}],"art":[]},{"ref":"J12","tile":null,"pads":[{"n":"1","net":"GND","x":102.0,"y":112.04,"w":1.7,"h":1.7,"s":0,"d":1.0,"npth":false}],"art":[]},{"ref":"J2","tile":[101.655,90.155,10.69,7.09],"pads":[{"n":"","net":"","x":105.72,"y":96.16,"w":1.1,"h":1.1,"s":0,"d":1.1,"npth":true},{"n":"1","net":"GND","x":110.8,"y":94.0,"w":1.73,"h":2.03,"s":1,"d":1.02,"npth":false,"label":"GND"},{"n":"2","net":"HOST_12V","x":108.26,"y":94.0,"w":1.73,"h":2.03,"s":2,"d":1.02,"npth":false,"label":"12V"},{"n":"3","net":"FAN_TACH","x":105.72,"y":94.0,"w":1.73,"h":2.03,"s":2,"d":1.02,"npth":false,"label":"TACH"},{"n":"4","net":"FAN_PWM","x":103.18,"y":94.0,"w":1.73,"h":2.03,"s":2,"d":1.02,"npth":false,"label":"PWM"}],"art":[{"k":"Line","w":0.1,"a":[101.95,90.7],"b":[112.0,90.7]},{"k":"Line","w":0.1,"a":[101.95,96.5],"b":[101.95,90.7]},{"k":"Line","w":0.1,"a":[105.05,96.5],"b":[101.95,96.5]},{"k":"Line","w":0.1,"a":[105.7,90.7],"b":[105.7,91.7]},{"k":"Line","w":0.1,"a":[105.7,91.7],"b":[110.8,91.7]},{"k":"Line","w":0.1,"a":[110.8,91.7],"b":[110.8,90.7]},{"k":"Line","w":0.1,"a":[112.0,90.7],"b":[112.05,90.7]},{"k":"Line","w":0.1,"a":[112.05,90.7],"b":[112.05,96.5]},{"k":"Line","w":0.1,"a":[112.05,96.5],"b":[106.4,96.5]}]},{"ref":"J3","tile":[112.655,90.155,10.69,7.09],"pads":[{"n":"","net":"","x":116.72,"y":96.16,"w":1.1,"h":1.1,"s":0,"d":1.1,"npth":true},{"n":"1","net":"GND","x":121.8,"y":94.0,"w":1.73,"h":2.03,"s":1,"d":1.02,"npth":false,"label":"GND"},{"n":"2","net":"FAN_12V","x":119.26,"y":94.0,"w":1.73,"h":2.03,"s":2,"d":1.02,"npth":false,"label":"12V"},{"n":"3","net":"FAN_TACH","x":116.72,"y":94.0,"w":1.73,"h":2.03,"s":2,"d":1.02,"npth":false,"label":"TACH"},{"n":"4","net":"FAN_PWM","x":114.18,"y":94.0,"w":1.73,"h":2.03,"s":2,"d":1.02,"npth":false,"label":"PWM"}],"art":[{"k":"Line","w":0.1,"a":[112.95,90.7],"b":[123.0,90.7]},{"k":"Line","w":0.1,"a":[112.95,96.5],"b":[112.95,90.7]},{"k":"Line","w":0.1,"a":[116.05,96.5],"b":[112.95,96.5]},{"k":"Line","w":0.1,"a":[116.7,90.7],"b":[116.7,91.7]},{"k":"Line","w":0.1,"a":[116.7,91.7],"b":[121.8,91.7]},{"k":"Line","w":0.1,"a":[121.8,91.7],"b":[121.8,90.7]},{"k":"Line","w":0.1,"a":[123.0,90.7],"b":[123.05,90.7]},{"k":"Line","w":0.1,"a":[123.05,90.7],"b":[123.05,96.5]},{"k":"Line","w":0.1,"a":[123.05,96.5],"b":[117.4,96.5]}]},{"ref":"J4","tile":[123.655,90.155,10.69,7.09],"pads":[{"n":"","net":"","x":127.72,"y":96.16,"w":1.1,"h":1.1,"s":0,"d":1.1,"npth":true},{"n":"1","net":"GND","x":132.8,"y":94.0,"w":1.73,"h":2.03,"s":1,"d":1.02,"npth":false,"label":"GND"},{"n":"2","net":"FAN_12V","x":130.26,"y":94.0,"w":1.73,"h":2.03,"s":2,"d":1.02,"npth":false,"label":"12V"},{"n":"3","net":"","x":127.72,"y":94.0,"w":1.73,"h":2.03,"s":2,"d":1.02,"npth":false,"label":"n/c"},{"n":"4","net":"FAN_PWM","x":125.18,"y":94.0,"w":1.73,"h":2.03,"s":2,"d":1.02,"npth":false,"label":"PWM"}],"art":[{"k":"Line","w":0.1,"a":[123.95,90.7],"b":[134.0,90.7]},{"k":"Line","w":0.1,"a":[123.95,96.5],"b":[123.95,90.7]},{"k":"Line","w":0.1,"a":[127.05,96.5],"b":[123.95,96.5]},{"k":"Line","w":0.1,"a":[127.7,90.7],"b":[127.7,91.7]},{"k":"Line","w":0.1,"a":[127.7,91.7],"b":[132.8,91.7]},{"k":"Line","w":0.1,"a":[132.8,91.7],"b":[132.8,90.7]},{"k":"Line","w":0.1,"a":[134.0,90.7],"b":[134.05,90.7]},{"k":"Line","w":0.1,"a":[134.05,90.7],"b":[134.05,96.5]},{"k":"Line","w":0.1,"a":[134.05,96.5],"b":[128.4,96.5]}]},{"ref":"J5","tile":null,"pads":[{"n":"1","net":"+5VSB","x":131.46,"y":112.04,"w":1.7,"h":1.7,"s":0,"d":1.0,"npth":false}],"art":[]},{"ref":"J6","tile":null,"pads":[{"n":"1","net":"LED_EXT_K","x":131.46,"y":109.5,"w":1.7,"h":1.7,"s":0,"d":1.0,"npth":false}],"art":[]},{"ref":"J7","tile":null,"pads":[{"n":"1","net":"BTN_HI","x":104.54,"y":109.5,"w":1.7,"h":1.7,"s":0,"d":1.0,"npth":false}],"art":[]},{"ref":"J8","tile":null,"pads":[{"n":"1","net":"BTN_SIG","x":102.0,"y":109.5,"w":1.7,"h":1.7,"s":0,"d":1.0,"npth":false}],"art":[]},{"ref":"J9","tile":null,"pads":[{"n":"1","net":"BTN_OUT","x":104.54,"y":112.04,"w":1.7,"h":1.7,"s":0,"d":1.0,"npth":false}],"art":[]},{"ref":"JP1","tile":[127.905,103.005,3.39,2.59],"pads":[{"n":"1","net":"LED_EXT_K","x":130.325,"y":104.3,"w":1.0,"h":1.5,"s":6,"d":0.0,"npth":false},{"n":"2","net":"PS_ON","x":128.875,"y":104.3,"w":1.0,"h":1.5,"s":6,"d":0.0,"npth":false}],"art":[]},{"ref":"Q1","tile":[118.355,103.875,3.49,3.95],"pads":[{"n":"1","net":"PSON_G","x":121.05,"y":104.9125,"w":0.6,"h":1.475,"s":4,"d":0.0,"npth":false},{"n":"2","net":"GND","x":119.15,"y":104.9125,"w":0.6,"h":1.475,"s":4,"d":0.0,"npth":false},{"n":"3","net":"PS_ON","x":120.1,"y":106.7875,"w":0.6,"h":1.475,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"Q2","tile":[110.455,103.875,3.49,3.95],"pads":[{"n":"1","net":"BTN_SIG","x":113.15,"y":104.9125,"w":0.6,"h":1.475,"s":4,"d":0.0,"npth":false},{"n":"2","net":"GND","x":111.25,"y":104.9125,"w":0.6,"h":1.475,"s":4,"d":0.0,"npth":false},{"n":"3","net":"BTN_OUT","x":112.2,"y":106.7875,"w":0.6,"h":1.475,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"R1","tile":[111.975,97.755,3.45,1.99],"pads":[{"n":"1","net":"HOST_12V","x":112.7875,"y":98.75,"w":1.025,"h":1.4,"s":4,"d":0.0,"npth":false},{"n":"2","net":"HOST_DIV","x":114.6125,"y":98.75,"w":1.025,"h":1.4,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"R2","tile":[120.705,100.275,1.99,3.45],"pads":[{"n":"1","net":"PSON_G","x":121.7,"y":102.9125,"w":1.4,"h":1.025,"s":4,"d":0.0,"npth":false},{"n":"2","net":"GND","x":121.7,"y":101.0875,"w":1.4,"h":1.025,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"R3","tile":[108.225,97.755,3.45,1.99],"pads":[{"n":"1","net":"HOST_12V","x":110.8625,"y":98.75,"w":1.025,"h":1.4,"s":4,"d":0.0,"npth":false},{"n":"2","net":"GND","x":109.0375,"y":98.75,"w":1.025,"h":1.4,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"R4","tile":[108.055,100.275,1.99,3.45],"pads":[{"n":"1","net":"BTN_SIG","x":109.05,"y":102.9125,"w":1.4,"h":1.025,"s":4,"d":0.0,"npth":false},{"n":"2","net":"GND","x":109.05,"y":101.0875,"w":1.4,"h":1.025,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"R5","tile":[108.055,104.375,1.99,3.45],"pads":[{"n":"1","net":"+5VSB","x":109.05,"y":107.0125,"w":1.4,"h":1.025,"s":4,"d":0.0,"npth":false},{"n":"2","net":"BTN_HI","x":109.05,"y":105.1875,"w":1.4,"h":1.025,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"R6","tile":[132.005,104.275,1.99,3.45],"pads":[{"n":"1","net":"+5VSB","x":133.0,"y":106.9125,"w":1.4,"h":1.025,"s":4,"d":0.0,"npth":false},{"n":"2","net":"LED_A","x":133.0,"y":105.0875,"w":1.4,"h":1.025,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"R7","tile":[127.875,105.605,3.45,1.99],"pads":[{"n":"1","net":"LED_EXT_K","x":130.5125,"y":106.6,"w":1.025,"h":1.4,"s":4,"d":0.0,"npth":false},{"n":"2","net":"PS_ON","x":128.6875,"y":106.6,"w":1.025,"h":1.4,"s":4,"d":0.0,"npth":false}],"art":[]},{"ref":"SW1","tile":[101.0,98.6,6.5,8.5],"pads":[{"n":"1","net":"BTN_HI","x":106.5,"y":99.6,"w":2.0,"h":2.0,"s":0,"d":1.1,"npth":false},{"n":"1","net":"BTN_HI","x":106.5,"y":106.1,"w":2.0,"h":2.0,"s":0,"d":1.1,"npth":false},{"n":"2","net":"BTN_SIG","x":102.0,"y":99.6,"w":2.0,"h":2.0,"s":0,"d":1.1,"npth":false},{"n":"2","net":"BTN_SIG","x":102.0,"y":106.1,"w":2.0,"h":2.0,"s":0,"d":1.1,"npth":false}],"art":[{"k":"Line","w":0.1,"a":[101.25,99.85],"b":[107.25,99.85]},{"k":"Line","w":0.1,"a":[101.25,105.85],"b":[101.25,99.85]},{"k":"Line","w":0.1,"a":[107.25,99.85],"b":[107.25,102.85]},{"k":"Line","w":0.1,"a":[107.25,102.85],"b":[107.25,105.85]},{"k":"Line","w":0.1,"a":[107.25,105.85],"b":[101.25,105.85]},{"k":"Circle","w":0.1,"c":[104.25,102.85],"r":2.0156}]}],"texts":{"top":[{"t":"B-","x":102.0,"y":107.9,"h":0.8},{"t":"GND","x":102.0,"y":113.5,"h":0.8},{"t":"B+","x":104.54,"y":107.9,"h":0.8},{"t":"OUT","x":104.54,"y":113.5,"h":0.8},{"t":"L-","x":131.46,"y":108.05,"h":0.8},{"t":"L+","x":131.46,"y":113.5,"h":0.8},{"t":"12V","x":134.0,"y":108.05,"h":0.8},{"t":"GND","x":134.0,"y":113.5,"h":0.8}],"bot":[{"t":"B-","x":102.0,"y":107.9,"h":0.8},{"t":"GND","x":102.0,"y":113.5,"h":0.8},{"t":"B+","x":104.54,"y":107.9,"h":0.8},{"t":"OUT","x":104.54,"y":113.5,"h":0.8},{"t":"FAN IN","x":107.0,"y":91.0,"h":0.8},{"t":"3V3","x":109.6,"y":108.25,"h":0.8},{"t":"3V3","x":109.6,"y":118.45,"h":0.8},{"t":"GND","x":113.8,"y":108.25,"h":0.8},{"t":"GND","x":113.8,"y":118.45,"h":0.8},{"t":"FAN OUT1","x":118.0,"y":91.0,"h":0.8},{"t":"5VSB","x":118.0,"y":108.25,"h":0.8},{"t":"PSON","x":118.0,"y":118.45,"h":0.8},{"t":"12V","x":122.2,"y":108.25,"h":0.8},{"t":"GND","x":122.2,"y":118.45,"h":0.8},{"t":"JLCJLCJLCJLC","x":124.0,"y":104.4,"h":0.8},{"t":"12V","x":126.4,"y":108.25,"h":0.8},{"t":"GND","x":126.4,"y":118.45,"h":0.8},{"t":"FAN OUT2","x":129.0,"y":91.0,"h":0.8},{"t":"L-","x":131.46,"y":108.05,"h":0.8},{"t":"L+","x":131.46,"y":113.5,"h":0.8},{"t":"12V","x":134.0,"y":108.05,"h":0.8},{"t":"GND","x":134.0,"y":113.5,"h":0.8},{"t":"BC-250 PS_ON adapter","x":118.0,"y":99.4,"h":1.0},{"t":"FSP500-30AS  rev B","x":118.0,"y":101.4,"h":1.0}]}};
+const X0 = 100, Y0 = 90, W = 36, H = 30, NEUTRAL = '#b4bcc6';
+const G = [
+  {id:'d4148', refs:['D1','D2'], what:'1N4148WS diode', pkg:'SOD-323', short:'4148', polar:1, tme:'1N4148WS-E3-08',
+   note:'Polarised. The band on the part goes to the right, where the black bar is drawn.'},
+  {id:'led', refs:['D3'], what:'LED, green', pkg:'0603', short:'LED', polar:1, tme:'LTST-C190KGKT',
+   note:'Polarised. Cathode to the left (black bar), towards F1. To find the cathode use the multimeter diode test: the LED glows when the black probe is on it.'},
+  {id:'fet', refs:['Q1','Q2'], what:'IRLML6344 MOSFET', pkg:'SOT-23', short:'IRLML6344', tme:'IRLML6344TRPBF',
+   note:'Fits one way only: the single leg points to J1.'},
+  {id:'r220k', refs:['R1','R2'], what:'220 kΩ', pkg:'0805', short:'220k', color:'#E69F00', tme:'SMD0805-220K-1%',
+   note:'Printed 2203 (or 224). Either way round.'},
+  {id:'r10k', refs:['R3','R4'], what:'10 kΩ', pkg:'0805', short:'10k', color:'#56B4E9', tme:'SMD0805-10K-1%',
+   note:'Printed 1002 (or 103). Either way round.'},
+  {id:'r330', refs:['R5','R6','R7'], what:'330 Ω', pkg:'0805', short:'330R', color:'#CC79A7', tme:'SMD0805-330R-1%',
+   note:'Printed 3300 (or 331). Either way round.'},
+  {id:'c10u', refs:['C1','C2'], what:'10 µF', pkg:'0805', short:'10µ', color:'#F0E442', tme:'CL21A106KAYNNNG',
+   note:'Nothing is printed on it and it looks like C3, so take it out of the tape only when you place it. Either way round.'},
+  {id:'c100n', refs:['C3'], what:'100 nF', pkg:'0805', short:'100n', color:'#009E73', tme:'CL21B104KBCNNNC',
+   note:'Nothing is printed on it. Either way round.'},
+  {id:'fuse', refs:['F1'], what:'Resettable fuse 1.5 A', pkg:'1812', short:'PTC 1.5A', tme:'1812L150/24MR',
+   note:'Either way round.'},
+  {id:'sw', refs:['SW1'], what:'Tact switch 6 × 6 mm', pkg:'through-hole', short:'tact 6×6', tme:'B3F-1072',
+   note:'Goes in either way round. Solder the four legs on the bottom.'},
+  {id:'fan', refs:['J2','J3','J4'], what:'4-pin fan header', pkg:'through-hole', tme:'470533000-MOL',
+   names:{J2:'FAN IN', J3:'FAN OUT1', J4:'FAN OUT2'},
+   note:'Back wall towards the top board edge. The peg under the header, if yours has one, goes into the small hole. Solder on the bottom.'},
+  {id:'psu', refs:['J1'], what:'Mini-Fit Jr 2×5 socket', pkg:'through-hole', tme:'MX-5566-10A',
+   note:'Latch tab towards the bottom board edge. It also fits turned 180°, which swaps 5VSB with PS_ON and 12 V with GND. If it has plastic pegs underneath, clip them off: the board has no holes for them. Solder all ten pins on the bottom.'},
+  {id:'jp', refs:['JP1'], what:'Solder jumper', short:'open', opt:1, nocheck:1,
+   note:'Leave open. Bridge it only for an external LED load that has its own resistor (max 250 mA).'},
+  {id:'wire', refs:['J5','J6','J7','J8','J9','J10','J11','J12'], title:'Wire pads', what:'8 holes for wires', opt:1,
+   note:'B+ / B−: external power button. L+ / L−: external LED. 12V / GND: 12 V for extras. OUT / GND: wire to the BC-250 power-button pad.'},
+];
+const groupOf = {}, nets = {};
+for (const g of G) for (const r of g.refs) groupOf[r] = g;
+for (const f of B.fps) for (const p of f.pads) if (p.net) (nets[p.net] ||= new Set()).add(f.ref + '.' + p.n);
+
+const KEY = 'bc250-pson-revB-done', HINT = 'Hover a pad to see its net and what else is on it.';
+const svg = document.getElementById('pcb'), status = document.getElementById('status');
+let side = 'top', sel = null, done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+
+function draw() {
+  const top = side === 'top';
+  const fx = x => top ? x - X0 : X0 + W - x, fy = y => y - Y0;
+  const n = v => +v.toFixed(3);
+  const box = (x, y, w, h, attrs) => `<rect x="${n(top ? fx(x) : fx(x + w))}" y="${n(fy(y))}" width="${n(w)}" height="${n(h)}" ${attrs}/>`;
+  const txt = (x, y, s, cls, size) => `<text x="${n(fx(x))}" y="${n(fy(y))}" class="${cls}" font-size="${size}">${s}</text>`;
+  let out = `<rect class="board" width="${W}" height="${H}" rx="2"/>`;
+
+  for (const f of B.fps) {
+    const g = groupOf[f.ref];
+    const tht = f.pads.some(p => p.d && !p.npth);
+    if (!top && g && !tht) continue;                       // SMD parts are not visible from the bottom
+    out += g ? `<g class="part" data-g="${g.id}">` : '<g>';
+
+    if (f.tile) {
+      const [x, y, w, h] = f.tile;
+      out += box(x + .08, y + .08, w - .16, h - .16, top
+        ? `class="tile${f.ref === 'JP1' ? ' dash' : ''}" rx=".25" fill="${g.color || NEUTRAL}"` : 'class="tile ghost"');
+    }
+    for (const a of top ? f.art : []) {
+      if (a.k === 'Circle') out += `<circle class="art" cx="${n(fx(a.c[0]))}" cy="${n(fy(a.c[1]))}" r="${a.r}"/>`;
+      else if (a.k === 'Line') out += `<path class="art" d="M${n(fx(a.a[0]))} ${n(fy(a.a[1]))}L${n(fx(a.b[0]))} ${n(fy(a.b[1]))}"/>`;
+      else out += box(Math.min(a.a[0], a.b[0]), Math.min(a.a[1], a.b[1]), Math.abs(a.b[0] - a.a[0]), Math.abs(a.b[1] - a.a[1]), 'class="art"');
+    }
+    for (const p of f.pads) {
+      const cx = n(fx(p.x)), cy = n(fy(p.y));
+      if (!p.npth) {
+        const rx = p.s === 0 ? 9 : p.s === 2 ? Math.min(p.w, p.h) / 2 : p.s === 4 ? Math.min(p.w, p.h) / 4 : 0;
+        out += `<rect class="${p.d ? 'tht' : 'smd'}" data-pin="${f.ref}.${p.n}" data-net="${p.net}" x="${n(cx - p.w / 2)}" y="${n(cy - p.h / 2)}" width="${p.w}" height="${p.h}" rx="${n(rx)}"/>`;
+      }
+      if (p.d) out += `<circle class="hole" cx="${cx}" cy="${cy}" r="${p.d / 2}"/>`;
+    }
+
+    if (f.tile) {
+      const [x, y, w, h] = f.tile, cx = x + w / 2, cy = y + h / 2, p1 = f.pads.find(p => p.n === '1');
+      if (f.ref === 'J1') {
+        out += top ? txt(111.5, 118.95, 'J1 · PSU socket', 'ref', .72) + txt(118, 118.65, 'latch', 'pin', .55) : txt(118, 113.35, 'J1', 'ref', .8);
+        if (top) for (const p of f.pads) out += txt(p.x, p.y + (p.y < 113 ? 2.18 : -2.18), p.label, p.net ? 'pin' : 'pin nc', .55);
+      } else if (g.id === 'fan') {
+        out += txt(p1.x - 1.5, p1.y + 1.8, top ? f.ref + ' ' + g.names[f.ref] : f.ref, 'ref', .7);
+        for (const p of f.pads) if (!p.npth) out += txt(p.x, p.y - 1.58, p.label, p.net ? 'pin' : 'pin nc', .5);
+      } else if (!top) {
+        out += txt(cx, cy, f.ref, 'ref', .8);
+      } else {
+        let dx = 0;
+        if (g.polar) {                                     // cathode bar on the pad-1 side
+          const right = p1.x > cx;
+          out += box(right ? x + w - .52 : x + .24, y + .24, .28, h - .48, 'class="kbar"');
+          dx = right ? -.2 : .2;
+        }
+        if (h < 1.9) out += txt(cx + dx, cy, f.ref + ' ' + g.short, 'ref', .6);
+        else out += txt(cx + dx, cy - .36, f.ref, 'ref', .72) + txt(cx + dx, cy + .42, g.short, 'val', n(Math.min(.56, (w - .5) / g.short.length / .68)));
+      }
+    }
+    out += '</g>';
+  }
+  for (const t of B.texts[side]) out += txt(t.x, t.y, t.t, 'silk', n(t.h * 1.1));
+  svg.innerHTML = out;
+  svg.classList.toggle('bot', !top);
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.side === side));
+  status.textContent = HINT;
+  apply();
+}
+
+function apply() {
+  document.querySelectorAll('[data-g]').forEach(el => {
+    const id = el.dataset.g;
+    el.classList.toggle('sel', id === sel);
+    el.classList.toggle('dim', sel !== null && id !== sel && el.matches('.part'));
+    el.classList.toggle('done', done.has(id));
+  });
+}
+
+function select(id) {
+  sel = id === sel ? null : id;
+  apply();
+  if (sel && !svg.querySelector('.sel')) { side = 'top'; draw(); }   // part is only on the top side
+}
+
+for (const g of G) {
+  document.getElementById(g.opt ? 'extra' : 'steps').insertAdjacentHTML('beforeend',
+    `<li data-g="${g.id}">${g.nocheck ? '<span></span>' : `<input type="checkbox" aria-label="${g.title || g.refs.join(' ')} done"${done.has(g.id) ? ' checked' : ''}>`}` +
+    `<i style="background:${g.color || NEUTRAL}"></i><div><b>${g.title || g.refs.join(', ')}</b> · ${g.what}${g.pkg ? ', ' + g.pkg : ''}` +
+    `<small>${g.note}${g.tme ? ` TME <code>${g.tme}</code>` : ''}</small></div></li>`);
+}
+document.querySelector('.list').addEventListener('click', e => {
+  const li = e.target.closest('li');
+  if (!li) return;
+  if (e.target.matches('input')) {
+    done[e.target.checked ? 'add' : 'delete'](li.dataset.g);
+    localStorage.setItem(KEY, JSON.stringify([...done]));
+    apply();
+  } else select(li.dataset.g);
+});
+document.querySelector('.tabs').addEventListener('click', e => {
+  if (e.target.dataset.side) { side = e.target.dataset.side; draw(); }
+});
+svg.addEventListener('click', e => {
+  const part = e.target.closest('.part');
+  if (part) select(part.dataset.g); else if (sel) select(sel);
+});
+svg.addEventListener('mouseover', e => {
+  svg.querySelectorAll('.net').forEach(el => el.classList.remove('net'));
+  const pad = e.target.closest('[data-pin]');
+  if (!pad) { status.textContent = HINT; return; }
+  const {pin, net} = pad.dataset;
+  if (!net) { status.textContent = `${pin}: not connected to anything on this board`; return; }
+  svg.querySelectorAll(`[data-net="${net}"]`).forEach(el => el.classList.add('net'));
+  const others = [...nets[net]].filter(p => p !== pin);
+  status.textContent = `${pin} is on net ${net}` + (others.length ? `, together with ${others.join(', ')}` : '');
+});
+draw();
+</script>
+</body>
+</html>
